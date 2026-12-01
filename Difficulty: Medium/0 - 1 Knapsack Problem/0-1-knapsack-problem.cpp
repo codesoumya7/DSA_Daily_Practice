@@ -1,35 +1,29 @@
+
 class Solution {
-public:
-
-    int knapsackRec(int W, vector<int> &val, vector<int> &wt,
-                    int n, int memo[][1002]) {
-
-        if (n == 0 || W == 0) {
-            return 0;
-        }
-
-        if (memo[n][W] != -1) {
-            return memo[n][W];
-        }
-
-        if (wt[n-1] <= W) {
-            return memo[n][W] = max( val[n-1] + knapsackRec(W - wt[n-1], val, wt, n-1, memo),
-                knapsackRec(W, val, wt, n-1, memo)
-            );
-        }
-        else {
-            return memo[n][W] =
-                knapsackRec(W, val, wt, n-1, memo);
-        }
-    }
-
+  public:
     int knapsack(int W, vector<int> &val, vector<int> &wt) {
 
-        int n = val.size();
+        int n = wt.size();
+        vector<vector<int>> dp(n + 1, vector<int>(W + 1, 0));
 
-        int memo[1001][1002];
-        memset(memo, -1, sizeof(memo));
+        for (int i = 0; i <= n; i++) {
+            for (int j = 0; j <= W; j++) {
 
-        return knapsackRec(W, val, wt, n, memo);
+                if (i == 0 || j == 0) {
+                    dp[i][j] = 0;
+                }
+                else if (wt[i - 1] <= j) {
+                    dp[i][j] = max(
+                        val[i - 1] + dp[i - 1][j - wt[i - 1]],
+                        dp[i - 1][j]
+                    );
+                }
+                else {
+                    dp[i][j] = dp[i - 1][j];
+                }
+            }
+        }
+
+        return dp[n][W];
     }
 };
